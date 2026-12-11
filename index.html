@@ -245,36 +245,19 @@ function mkEvFront(){return mk(Math.ceil(112*RES),Math.ceil(76*RES),(g)=>{g.scal
   R(g,'#f4f4f4',41,57,30,7);R(g,'#1a3aa8',41,57,3,7);g.font='bold 6px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText('PEG',57,60.8);
 });}
 const TSIDE=mkEvSide(),TSIDE_M=mirror(TSIDE),TFRONT=mkEvFront();
-// auto vista in prospettiva vera: ruota di qualche grado sull'asse posteriore (th>0 = sterza a destra, si vede il fianco destro)
+// auto vista da dietro: in curva il retro ruota appena in prospettiva (th>0 = sterza a destra), resta centrato e senza fiancata
 function mkYawFrame(th,brake){
-  const z0=480,camH=84,zp=52,kz=1.35,L=188*kz,c=Math.cos(th),s=Math.sin(th);
-  const P=(x,Y,z)=>{const zz=z-zp,X=x*c+zz*s,Z=-x*s+zz*c+zp,k=z0/(Z+z0);return[X*k,(camH-Y)*k-camH+74];};
-  let mx=0;for(const x of[-56,56])for(const z of[0,L])for(const Y of[0,76])mx=Math.max(mx,Math.abs(P(x,Y,z)[0]));
-  const top=8,Wd=Math.ceil(mx+3)*2,Hd=76+top,ox=Wd/2,T=p=>[(ox+p[0])*RES,(top+p[1])*RES];
-  const FACE=mkRearFace(brake,0);
+  const z0=480,camH=84,c=Math.cos(th),s=Math.sin(th);
+  const P=(x,Y)=>{const X=x*c,Z=-x*s,k=z0/(Z+z0);return[X*k,(camH-Y)*k-camH+74];};
+  const Wd=118,Hd=84,top=8,ox=Wd/2,T=p=>[(ox+p[0])*RES,(top+p[1])*RES];
+  const FACE=mkRearFace(brake,th*14);
   return mk(Math.ceil(Wd*RES),Math.ceil(Hd*RES),g=>{g.imageSmoothingEnabled=true;
-    // ombra a terra
-    {const q=[P(-54,0,0),P(54,0,0),P(54,0,L),P(-54,0,L)].map(T),xs=q.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs),y1=73*RES+top*RES,y0=Math.min(...q.map(p=>p[1]));
-      const cx=(x0+x1)/2,cy=(y0+y1)/2+RES,rx=(x1-x0)/2+2*RES,ry=Math.max(4*RES,(y1-y0)/2+2*RES);g.save();g.translate(cx,cy);g.scale(1,ry/rx);
-      const rg=g.createRadialGradient(0,0,rx*0.55,0,0,rx);rg.addColorStop(0,"rgba(0,0,0,.45)");rg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=rg;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore();}
-    // fiancata (solo se è rivolta verso la telecamera)
-    if(th){const sd=th>0?1:-1,sx=sd*51,a=P(sx,0,0),b=P(sx,0,L);
-      if(sd*(b[0]-a[0])>3){const src=sd>0?TSIDE_M:TSIDE,fl=document.createElement('canvas');fl.width=Math.ceil(Wd*RES);fl.height=Math.ceil(Hd*RES);
-        const f=fl.getContext('2d');f.imageSmoothingEnabled=true;const st=0.5;
-        // due fasce: vetri e tetto rientrano verso il centro (la cabina è più stretta della carrozzeria)
-        const BL=35,band=(px,y0,y1)=>{const v=P(px,0,0),v2=P(px,0,L);if(sd*(v2[0]-v[0])<=3)return;
-          for(let z=L;z>0;z-=st){const u0=sd>0?6+(z-st)/kz:194-z/kz,pt=T(P(px,75.5-y0,z)),pb=T(P(px,75.5-y1,z)),pn=T(P(px,75.5-y0,z-st));
-            const x0=Math.min(pt[0],pn[0]),w=Math.abs(pt[0]-pn[0])+0.7;f.drawImage(src,u0*RES,y0*RES,Math.max(1,st/kz*RES),(y1-y0)*RES,x0,pt[1],w,pb[1]-pt[1]+0.5);}};
-        band(sx,BL,76);
-        // fianco un po' in ombra, più scuro verso il muso
-        f.globalCompositeOperation='source-atop';const ga=T(a)[0],gb=T(b)[0],gr=f.createLinearGradient(ga,0,gb,0);
-        gr.addColorStop(0,'rgba(0,0,0,.18)');gr.addColorStop(1,'rgba(0,0,0,.42)');f.fillStyle=gr;f.fillRect(0,0,fl.width,fl.height);
-        g.drawImage(fl,0,0);}}
-    // retro dell'auto, a colonne, con la sua prospettiva
-    const FH=FACE.height;for(let cp=0;cp<FACE.width;cp++){const x=-56+cp/RES,pt=T(P(x,74,0)),pb=T(P(x,-2,0)),pn=T(P(x+1/RES,74,0));
+    const cx=ox*RES,cy=(top+73)*RES,rx=57*RES;g.save();g.translate(cx,cy);g.scale(1,0.09);
+    const rg=g.createRadialGradient(0,0,rx*0.6,0,0,rx);rg.addColorStop(0,'rgba(0,0,0,.45)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore();
+    const FH=FACE.height;for(let cp=0;cp<FACE.width;cp++){const x=-56+cp/RES,pt=T(P(x,74)),pb=T(P(x,-2)),pn=T(P(x+1/RES,74));
       g.drawImage(FACE,cp,0,1,FH,pt[0],pt[1],Math.max(1,pn[0]-pt[0])+0.6,pb[1]-pt[1]);}
   });}
-const YAW=[-0.21,-0.1,0,0.1,0.21];
+const YAW=[-0.16,-0.08,0,0.08,0.16];
 const PLAYER=YAW.map(t=>[mkYawFrame(t,false),mkYawFrame(t,true)]);
 
 const PSC=0.75/RES; // scala sprite giocatore
@@ -550,9 +533,12 @@ function updateCars(dt){
 // ---------- reset ----------
 function resetTrack(){
   segments=[];cars=[];stageDepth=0;position=0;playerX=0;speed=0;forkIdx=-1;finishIdx=-1;nextChoices=null;stageStart=0;skyOffset=0;
-  buildStage('coast',0);
+  // ogni partita un percorso diverso: i 15 paesaggi mescolati, uno di partenza e 7 bivi
+  const pool=Object.keys(THEMES);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  STAGE_MAP.length=0;STAGE_MAP.push([pool[0]]);for(let i=1;i+1<pool.length&&STAGE_MAP.length<8;i+=2)STAGE_MAP.push([pool[i],pool[i+1]]);
+  buildStage(pool[0],0);
   const want=8;for(let i=0;i<want;i++)spawnCar(PLAYERZ+(30+i*(DRAW*1.3/want))*SEG);
-  G.bgTheme=THEMES.coast;G.bgPrev=null;G.bgT=9;
+  G.bgTheme=THEMES[pool[0]];G.bgPrev=null;G.bgT=9;
 }
 function initTitle(){resetTrack();state='title';speed=MAXSPEED*0.6;G.autoLane=0;G.spin=null;G.slide=0;G.msg=null;}
 function startGame(){G.lastEntry=null;G.hofRank=-1;resetTrack();state='countdown';G.cd=3;G.lastCd=4;G.time=START_TIME;score=0;battery=80;G.inv=0;G.shake=0;G.slide=0;G.spin=null;G.msg=null;G.bonus=null;G.newHi=false;G.endT=0;
