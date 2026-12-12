@@ -547,7 +547,10 @@ function msg(text,sub,dur){G.msg={text,sub:sub||'',t:dur||2,d:dur||2};}
 // ---------- Hall of Fame (migliori 5) ----------
 // Classifica comune: i record vanno da soli in un Modulo Google e si leggono dal Foglio collegato
 const HOF_FORM='https://docs.google.com/forms/d/e/1FAIpQLSenDT7TazUZfMwA4tv0W541khi45sZD4KfinYvvvPyB5hssgg/formResponse';
-const HOF_FIELDS={n:'entry.677309101',s:'entry.691043888',st:'entry.121481447'};
+const HOF_FIELDS={n:'entry.677309101',s:'entry.691043888',st:'entry.121481447',t:'entry.1594761210'};
+// data e ora del record, es. 12/12/2026 18:05
+function hofStamp(dt){const p=n=>String(n).padStart(2,'0');return p(dt.getDate())+'/'+p(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+p(dt.getHours())+':'+p(dt.getMinutes());}
+function hofShort(d){const m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})\/\d{2,4}(?:\s+(\d{1,2})[:.](\d{2}))?/);if(!m)return '';const p=n=>String(n).padStart(2,'0');return p(m[1])+'/'+p(m[2])+(m[3]?' '+p(m[3])+':'+m[4]:'');}
 const HOF_SHEET='https://docs.google.com/spreadsheets/d/1SvEdLz1FgHA62UGwO3v1-tBPBLw3KGti61mcLpfPW7Q/gviz/tq?tqx=out:csv&gid=139270795';
 // Info sul dispositivo per il genitore: vanno in un secondo modulo, il cui foglio è privato
 const DEV_FORM='https://docs.google.com/forms/d/e/1FAIpQLSe06kb9PE5L1dK3S2Xt6Pi0r8mcIYlFEaNFhMoG3aIlCtIDjg/formResponse';
@@ -568,7 +571,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
   else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
   if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
-function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,8),d:String(d||'').slice(0,10),sh:1};}
+function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,8),d:String(d||'').slice(0,16),sh:1};}
 const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
   load(){try{this.local=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.local=[];}this.merge();
     // vecchi record inseriti a mano in records.json
@@ -579,11 +582,11 @@ const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
     this.refresh();},
   refresh(){fetch(HOF_SHEET+'&v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
       const rows=parseCSV(t||'');if(rows.length<1)return;const h=rows[0].map(x=>x.trim().toLowerCase());
-      const ci=k=>h.findIndex(x=>x===k),iN=ci('nick'),iS=ci('punti'),iT=ci('tappa');if(iN<0||iS<0)return;
-      this.sheet=rows.slice(1).map(r=>hofEntry(r[iN],r[iS],iT>=0?r[iT]:1,(r[0]||'').split(' ')[0])).filter(r=>r.s>0);
+      const ci=k=>h.findIndex(x=>x===k),iN=ci('nick'),iS=ci('punti'),iT=ci('tappa'),iD=ci('data record');if(iN<0||iS<0)return;
+      this.sheet=rows.slice(1).map(r=>hofEntry(r[iN],r[iS],iT>=0?r[iT]:1,(iD>=0&&r[iD])||(r[0]||'').replace(/(\d{1,2})\.(\d{2})\.\d{2}$/,'$1:$2'))).filter(r=>r.s>0);
       this.merge();this.sendPending();}).catch(()=>{});},
   // invia al Modulo Google i record di questo dispositivo non ancora presenti nella classifica comune
-  send(e){const b=new URLSearchParams();b.append(HOF_FIELDS.n,e.n);b.append(HOF_FIELDS.s,String(e.s));b.append(HOF_FIELDS.st,String(e.st));
+  send(e){const b=new URLSearchParams();b.append(HOF_FIELDS.n,e.n);b.append(HOF_FIELDS.s,String(e.s));b.append(HOF_FIELDS.st,String(e.st));if(!/\d:\d/.test(e.d||''))e.d=hofStamp(new Date());b.append(HOF_FIELDS.t,e.d);
     return fetch(HOF_FORM,{method:'POST',mode:'no-cors',body:b}).then(()=>{e.sent=1;this.store();},()=>{});},
   sendPending(){for(const e of this.local){if(e.sent)continue;if(this.isShared(e)){e.sent=1;this.store();continue;}this.send(e);sendDevice(e);}},
   isShared(e){return[...this.shared,...this.sheet].some(x=>x.n===e.n&&x.s===e.s);},
@@ -591,7 +594,7 @@ const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
     all.sort((a,b)=>b.s-a.s);this.list=all.slice(0,5);},
   store(){try{localStorage.setItem(this.key,JSON.stringify(this.local.slice(0,20)));}catch(e){}},
   qualifies(sc){return sc>0&&(this.list.length<5||sc>this.list[this.list.length-1].s);},
-  add(n,sc,st){const e={n,s:sc,st,d:new Date().toLocaleDateString('it-IT')};this.local.push(e);this.local.sort((a,b)=>b.s-a.s);this.local=this.local.slice(0,20);this.store();this.merge();G.lastEntry=e;
+  add(n,sc,st){const e={n,s:sc,st,d:hofStamp(new Date())};this.local.push(e);this.local.sort((a,b)=>b.s-a.s);this.local=this.local.slice(0,20);this.store();this.merge();G.lastEntry=e;
     this.send(e).then(()=>setTimeout(()=>this.refresh(),4000));sendDevice(e);return this.list.indexOf(e);}};
 HOF.load();setInterval(()=>{if(!document.hidden)HOF.refresh();},60000);
 const nickEl=document.getElementById('nick'),nickIn=document.getElementById('nickin');
@@ -985,7 +988,7 @@ function titleScreen(){
 function drawHof(y,hl,sz){T('★ HALL OF FAME ★',W/2,y,sz,'#ffd24a','center');
   if(!HOF.list.length){T('still empty: set the first record!',W/2,y+sz+8,sz-3,'#aaa','center');return;}
   HOF.list.forEach((e,i)=>{const yy=y+(sz+6)*(i+1)+2,col=i===hl&&((G.t*6)|0)%2?'#fff':(i===0?'#ffe060':'#9ff');
-    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  T'+e.st+(e.sh?' ':'*'),W/2,yy,sz-2,col,'center');});
+    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  T'+e.st+(e.sh?' ':'*')+' '+(hofShort(e.d)||'           '),W/2,yy,sz-2,col,'center');});
   if(sz>12&&HOF.list.some(e=>!e.sh))T('* = on its way to the global board',W/2,y+(sz+6)*6+4,9,'#aaa','center');}
 function endScreen(){
   const fin=state==='finish';
