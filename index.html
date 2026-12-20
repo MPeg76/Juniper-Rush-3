@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Juniper Rush 3">
+<meta name="apple-mobile-web-app-title" content="Rush to Mars 3">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Juniper Rush 3</title>
+<title>Juniper Rush to Mars 3</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
@@ -688,9 +688,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github.io$/.test
 shareBtn.addEventListener('pointerdown',e=>e.stopPropagation());
 shareBtn.addEventListener('click',()=>{const e=G.lastEntry;if(!e)return;
   const line=JSON.stringify({nick:e.n,punti:e.s,tappa:e.st,data:e.d});
-  const text='🏁 Juniper Rush 3: new record by '+e.n+'! '+e.s+' points (stage '+e.st+'/8)\n'+line;
+  const text='🏁 Juniper Rush to Mars 3: new record by '+e.n+'! '+e.s+' points (stage '+e.st+'/8)\n'+line;
   const copy=()=>{try{navigator.clipboard.writeText(text).then(()=>msg('RECORD COPIED!','paste it in a message',2.5),()=>msg('COPY FAILED','',2));}catch(_){msg('COPY FAILED','',2);}};
-  if(navigator.share)navigator.share({title:'Juniper Rush 3',text}).catch(err=>{if(err&&err.name!=='AbortError')copy();});else copy();});
+  if(navigator.share)navigator.share({title:'Juniper Rush to Mars 3',text}).catch(err=>{if(err&&err.name!=='AbortError')copy();});else copy();});
 function saveHi(){G.hofRank=-1;G.nickShown=false;G.needName=HOF.qualifies(Math.floor(score));if(score>hiScore){hiScore=Math.floor(score);G.newHi=true;try{localStorage.setItem('juniperRush3Hi',hiScore);}catch(e){}}}
 
 // ---------- input ----------
@@ -1074,7 +1074,8 @@ function titleScreen(){
   const g=ctx.createLinearGradient(0,30,0,100);g.addColorStop(0,'#fff6a0');g.addColorStop(0.5,'#ff5a3a');g.addColorStop(1,'#c8102e');
   ctx.font='bold 60px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='top';
   ctx.fillStyle='#000';ctx.fillText('JUNIPER',W/2+4,30);ctx.fillStyle=g;ctx.fillText('JUNIPER',W/2,26);
-  T('R U S H   3',W/2,92,22,'#fff','center');
+  {const p1='R U S H   T O   ',p2='M A R S',p3='   3';ctx.font='bold 20px "Courier New",monospace';const x0=W/2-ctx.measureText(p1+p2+p3).width/2,x1=x0+ctx.measureText(p1).width,x2=x1+ctx.measureText(p2).width;
+   T(p1,x0,92,20,'#fff');T(p2,x1,92,20,'#ff6a2a');T(p3,x2,92,20,'#fff');}
   T('the great electric race · 8 stages',W/2,118,11,'#ffd0d8','center');
   panel(146,112);
   T('RADIO',W/2,154,10,'#ffd24a','center');

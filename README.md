@@ -1,10 +1,10 @@
-# Juniper Rush 3
+# Juniper "Rush to Mars" 3
 
 A 90s-style pseudo-3D arcade racer: drive a red Juniper across 8 branching stages.
 
 **Play:** https://mpeg76.github.io/Juniper-Rush-3/ (or open `index.html` in a browser).
 
-## What's new in Juniper Rush 3
+## What's new in Juniper Rush to Mars 3
 - **8 stages out of 15 landscapes, in a new random order every game:** at every fork you pick left or right. New ones include the Windy Prairie and Windy Canyon (gusts push the car, hay bales and tumbleweeds roll across the road), the High Alps and Foggy Pass in the mountains, the Snowy Valley and the Glacier Road under the northern lights.
 - **A more detailed car:** a higher-resolution red Juniper that turns slightly in perspective when you steer.
 - **Tilt steering:** on a phone, turn on *TILT STEERING* on the title screen and steer by tilting the phone like a wheel (on iPhone, allow Motion & Orientation access).
