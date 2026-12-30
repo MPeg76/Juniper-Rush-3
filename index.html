@@ -27,7 +27,7 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);backgro
 </head>
 <body>
 <canvas id="c" width="640" height="360"></canvas>
-<div id="inst">📲 <b>Install as an app:</b> tap <b>Share</b> <span style="font-size:15px">⎙</span> then <b>Add to Home Screen</b><button type="button" aria-label="Close">✕</button></div>
+<div id="inst">📲 <span id="insttxt"><b>Install as an app:</b> tap <b>Share</b> <span style="font-size:15px">⎙</span> then <b>Add to Home Screen</b></span><button type="button" aria-label="Close">✕</button></div>
 <button id="tilt" type="button"></button>
 <button id="share" type="button">📤 INVIA RECORD</button>
 <div id="nick"><form autocomplete="off"><h2>HALL OF FAME!</h2><p id="nickinfo"></p><label for="nickin">Your nickname:</label><br><input id="nickin" maxlength="10" autocapitalize="characters" spellcheck="false"><button type="submit">SAVE</button></form></div>
@@ -46,6 +46,9 @@ let LOW=false; // meno dettagli sui telefoni lenti
 const snap=v=>Math.round(v*SS)/SS;
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';}
 addEventListener('resize',fit);fit();
+// rotazione, schermo intero e barra degli indirizzi (Android) possono cambiare le misure in ritardo: ricontrolla spesso
+let fitW=0,fitH=0;function refit(){if(innerWidth!==fitW||innerHeight!==fitH){fitW=innerWidth;fitH=innerHeight;fit();}}
+for(const ev of['load','orientationchange','pageshow'])addEventListener(ev,()=>setTimeout(refit,100));setInterval(refit,300);
 
 // ---------- utility ----------
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -558,7 +561,6 @@ function decorateItems(a,b,th,depth){
   const m=Math.floor((a+b)/2);
   for(let i=a+40;i<b-20;i+=rint(220,340))if(i<m-50||i>m+60)placeSprite(i,'bolt',pick(LX));
   for(let k=0,n=Math.random()<0.45?2:1;k<n;k++){let i=rint(a+120,b-60);if(Math.abs(i-m)<90)i=m+(i<m?-120:150);placeSprite(i,'superT',pick(LX));}
-  if(FF_PLAN.includes(depth)){let i=rint(a+150,b-120);if(Math.abs(i-m)<110)i=m+(i<m?-160:170);placeSprite(i,'fireflash',pick(LX));}
   placeSprite(m-40,'scsign',1.3+halfW('scsign'));
   for(let k=0;k<4;k++)placeSprite(m+k*8,'sc',1.35+halfW('sc'));
   for(let k=0;k<3;k++)placeSprite(m+k*10,'bolt',0.667);
@@ -572,7 +574,12 @@ function decorateItems(a,b,th,depth){
   }else{
     for(let i=a+200;i<b-40;i+=rint(Math.max(220,420-depth*50),Math.max(320,600-depth*60))){if(i>m-60&&i<m+60)continue;placeSprite(i,'oil',pick(LX));}
   }
+  if(FF_PLAN.includes(depth))placeFire(a,b,m);
 }
+// fulmine di fuoco: in una corsia senza ostacoli vicini, così si può sempre prendere
+function placeFire(a,b,m){let i=0,l=0;for(let t=0;t<40;t++){i=rint(a+200,b-670);if(Math.abs(i-m)<110)i=m+(i<m?-160:170);l=pick(LX);
+    if(!laneBlocked(i-26,l,34))break;}
+  placeSprite(i,'fireflash',l);FF_AT={i,l};}
 function startSpin(){G.spin={t:0,dur:1.6,a:0,dir:pick([-1,1])};G.slide=0;AU.spinout();msg('SPIN OUT!','',1.3);}
 function startSkid(){G.slide=0.9;G.slideDir=pick([-1,1]);AU.skid();msg('SKID!','',1);}
 function buildStage(key,depth){
@@ -635,9 +642,10 @@ function updateCars(dt){
 }
 
 // ---------- reset ----------
-let FF_PLAN=[];
+// 2 fulmini di fuoco a partita, nelle tappe che si raggiungono davvero: uno nella 1ª o 2ª, uno nella 3ª o 4ª
+let FF_PLAN=[],FF_AT=null;
 function resetTrack(){
-  {const d=[1,2,3,4,5,6,7];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}FF_PLAN=d.slice(0,Math.random()<0.5?1:2);}
+  FF_PLAN=[Math.random()<0.7?0:1,Math.random()<0.6?2:3];FF_AT=null;
   segments=[];cars=[];stageDepth=0;position=0;playerX=0;speed=0;forkIdx=-1;finishIdx=-1;nextChoices=null;stageStart=0;skyOffset=0;
   // ogni partita un percorso diverso: i 15 paesaggi mescolati, uno di partenza e 7 bivi
   const pool=Object.keys(THEMES);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -669,7 +677,7 @@ function deviceInfo(){const ua=navigator.userAgent||'';let dev='PC',os='?',br='?
   if(m=ua.match(/(Edg|EdgiOS)\/([\d]+)/))br='Edge '+m[2];else if(m=ua.match(/(CriOS|Chrome)\/([\d]+)/))br='Chrome '+m[2];else if(m=ua.match(/(FxiOS|Firefox)\/([\d]+)/))br='Firefox '+m[2];else if(m=ua.match(/Version\/([\d.]+).*Safari/))br='Safari '+m[1];
   let model='';try{const h=navigator.userAgentData;if(h&&h.platform)model=h.platform;if(m=ua.match(/Android [\d.]+; ([^;)]+)/))model=m[1].trim();}catch(_){}
   let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(_){}
-  const app=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'app Home':'browser';
+  const app=IS_APP?'app Home':'browser';
   return['JR3',dev+(model&&model!=='K'?' ('+model+')':''),os,br,screen.width+'x'+screen.height+' @'+(devicePixelRatio||1)+'x',navigator.language||'',tz,(navigator.maxTouchPoints>0?'touch':'tastiera'),app,(navigator.hardwareConcurrency||'?')+' core'].join(' · ').slice(0,300);}
 function sendDevice(e){try{const b=new URLSearchParams();b.append(DEV_FIELDS.n,e.n);b.append(DEV_FIELDS.s,String(e.s));b.append(DEV_FIELDS.d,deviceInfo());
   fetch(DEV_FORM,{method:'POST',mode:'no-cors',body:b}).catch(()=>{});}catch(_){}}
@@ -717,6 +725,24 @@ const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(nav
 const IS_APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 let SHOW_INST=IS_IOS&&!IS_APP;try{if(localStorage.getItem('juniperRush3InstNo'))SHOW_INST=false;}catch(_){}
 instEl.addEventListener('pointerdown',e=>e.stopPropagation());
+// Android: il browser segnala quando il gioco è installabile e un tocco apre la finestra di installazione
+const IS_ANDROID=/Android/.test(navigator.userAgent);let instEvt=null;
+addEventListener('beforeinstallprompt',e=>{if(!IS_ANDROID)return;e.preventDefault();instEvt=e;let no=false;try{no=!!localStorage.getItem('juniperRush3InstNo');}catch(_){}
+  document.getElementById('insttxt').innerHTML='<b>TAP HERE to install the app</b>';SHOW_INST=!no&&!IS_APP;});
+document.getElementById('insttxt').addEventListener('click',()=>{if(!instEvt)return;const ev=instEvt;instEvt=null;SHOW_INST=false;ev.prompt();});
+addEventListener('appinstalled',()=>{SHOW_INST=false;});
+// Android nel browser: schermo intero e orizzontale quando parte la gara
+function goFull(){if(!IS_ANDROID||IS_APP||document.fullscreenElement)return;const el=document.documentElement;if(!el.requestFullscreen)return;
+  try{const p=el.requestFullscreen({navigationUI:'hide'});if(p)p.then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});}catch(_){}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state==='play')state='pause';});
+// tasto Indietro di Android: prima mette in pausa, poi torna al menu, invece di chiudere il gioco
+let backArmed=false;function armBack(){if(IS_ANDROID&&!backArmed){backArmed=true;try{history.pushState({jr3:1},'');}catch(_){backArmed=false;}}}
+addEventListener('popstate',()=>{backArmed=false;if(state==='play'||state==='countdown'){state='pause';armBack();}else if(state!=='title')initTitle();});
+// schermo sempre acceso durante la gara (con la guida a inclinazione non si tocca lo schermo)
+let wake=null,wakeBusy=false;function keepAwake(){const want=state==='play'||state==='countdown';
+  if(want&&!wake&&!wakeBusy&&navigator.wakeLock&&!document.hidden){wakeBusy=true;navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null;});}).catch(()=>{}).then(()=>{setTimeout(()=>{wakeBusy=false;},3000);});}
+  else if(!want&&wake){wake.release().catch(()=>{});wake=null;}}
+setInterval(keepAwake,1000);
 instEl.querySelector('button').addEventListener('click',()=>{SHOW_INST=false;try{localStorage.setItem('juniperRush3InstNo','1');}catch(_){}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&/github.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 shareBtn.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -755,6 +781,8 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();window.focus();AU.init(
   tap(p);});
 cv.addEventListener('pointermove',e=>{if(TOUCH.ptrs.has(e.pointerId)){TOUCH.ptrs.set(e.pointerId,cvPos(e));touchZones();}});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>{TOUCH.ptrs.delete(e.pointerId);touchZones();});
+cv.addEventListener('pointerup',()=>{AU.init();if(state==='countdown'){goFull();armBack();}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 function drawTouch(){if(!TOUCH.on||(state!=='play'&&state!=='countdown'))return;
@@ -882,6 +910,8 @@ function update(dt){
     G.lowT-=dt;
     if(battery<15&&G.lowT<=0){G.lowT=6;if(battery<=0)msg('BATTERY EMPTY!','grab the bolts ⚡',2.2);else msg('LOW BATTERY','find bolts ⚡ and chargers',2);AU.warn();}
   }
+  // avviso: il fulmine di fuoco sta arrivando, e in quale corsia
+  if(playing&&FF_AT){const n=FF_AT.i-pseg.index;if(n<190){if(n>40)msg('BURNING FLASH AHEAD!',FF_AT.l<-0.3?'◄ left lane':FF_AT.l>0.3?'right lane ►':'▲ center lane',2.2);FF_AT=null;}}
   // avanzamento
   const oldZ=position+PLAYERZ;
   position+=speed*dt;
@@ -1392,7 +1422,9 @@ Object.assign(AU,{
 });
 
 // ---------- loop principale ----------
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause';});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause';
+  // app in secondo piano: musica ferma (su Android altrimenti continua)
+  if(AU.ac){if(document.hidden)AU.ac.suspend();else AU.ac.resume();}});
 initTitle();
 let last=performance.now(),acc=0;const STEP=1/60;
 const PERF={n:-240,sum:0,prev:0,from:0,lock:false};
