@@ -10,12 +10,13 @@ A 90s-style pseudo-3D arcade racer: drive a red Juniper across 16 stages, all th
 - **Low gravity** on the Moon and on Mars: the car takes off over the crests.
 - **A more detailed car:** a higher-resolution red Juniper that turns slightly in perspective when you steer.
 - **Tilt steering:** on a phone, turn on *TILT STEERING* on the title screen and steer by tilting the phone like a wheel (on iPhone, allow Motion & Orientation access).
-- **New radio:** four original tracks in a modern style (synth-pop, EDM, trap, tropical house) plus a retro station.
+- **Car radio:** seven stations (synthwave, house, tropical, funk, lo-fi, trap, drum & bass) plus shuffle. Every song is composed on the fly, with its own key, melody, structure and title.
+- **KITT Auto Pilot:** grab the steering wheel (two per game) and the car drives itself for 20 seconds, dodging obstacles and collecting every charge.
 - Fully in English.
 
 ## Controls
 - **Phone:** ◄ ► on the left (or tilt), BRAKE and BOOST on the right; the car accelerates by itself. Tap top center to pause.
-- **Keyboard:** arrows or WASD, SPACE boost, P pause, M music, R change radio. Gamepads work too.
+- **Keyboard:** arrows or WASD, SPACE boost, P pause, M radio on/off, R change station, N next song. On touch screens, tap the top right corner to change station and the top left corner to turn the radio on or off. Gamepads work too.
 
 ## Hall of Fame
 The leaderboard is shared with Juniper Rush 2. If you make the top 5 and enter a nickname, the record is sent to the shared board (a Google Form linked to a Google Sheet) and shows up for everyone a few seconds later. Records marked `*` are still on their way: the game resends them when it is back online.
