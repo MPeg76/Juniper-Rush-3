@@ -597,12 +597,12 @@ jungle:{name:'JUNGLE TEMPLE',nw:1,sky:['#4aa0b8','#d8f0c8'],sun:'#fffbe0',far:{p
 storm:{name:'THUNDERSTORM',nw:1,night:true,noStars:1,sky:['#0c1020','#3c4458'],far:{p:'ridged',c:'#262e40',a:80},near:{p:'smooth',c:'#161c28',a:28},grass:['#26382e','#22332a'],rumble:['#d8dce4','#c89a20'],road:['#34383e','#303439'],lane:'#ffe060',fog:'#2a3244',fogD:5,sprites:['deadtree','pine','deadtree','bush','barn'],dens:.13,hazard:'puddle',weather:'rain',grip:.82,curvy:.6,hilly:.5,deco:'storm',storm:1},
 sakura:{name:'CHERRY BLOSSOM',ads:['adJapan'],nw:1,sky:['#7ab0e8','#ffe4ee'],sun:'#fff8f0',far:{p:'peaks',c:'#8a9cc4',a:120,snow:1},near:{p:'smooth',c:'#7aa868',a:30},grass:['#7cb860','#74b058'],rumble:['#ffffff','#e0507a'],road:['#72707a','#6d6b75'],lane:'#ffffff',fog:'#ffeaf2',fogD:3,sprites:['sakura','sakura','sakura','lantern','bush'],dens:.26,billboards:150,hazard:'cone',weather:'petals',curvy:.6,hilly:.4,deco:'sakura'},
 launch:{name:'LAUNCH SITE',ads:['adCanaveral','adFalcon'],nw:1,sky:['#2a4a8a','#ffc890'],sea:'#3a6a90',far:{p:'smooth',c:'#7a86a0',a:14},near:{p:'smooth',c:'#5a7a5a',a:8},grass:['#8a9a62','#82925c'],rumble:['#ffd000','#222222'],road:['#6e7276','#696d71'],lane:'#ffd850',fog:'#ffdcb8',fogD:3,sprites:['tank','dish','hangar','ltower','fence'],dens:.08,billboards:150,hazard:'cone',curvy:.4,hilly:.2,bg:'launch',lampsAt:40},
-moon:{name:'MOON BASE',ads:['adMoon'],nw:1,night:true,sky:['#000004','#0c0c18'],far:{p:'ridged',c:'#6a6a74',a:60},near:{p:'smooth',c:'#83838c',a:22},grass:['#94949a','#8c8c92'],rumble:['#f4f4f4','#e07020'],road:['#54545c','#505058'],lane:'#6ff0ff',fog:'#2c2c38',fogD:3,sprites:['moonrock','mooncr','moonrock','mooncr','moondome','lander','dish'],dens:.12,billboards:150,hazard:'moonrocksm',g:2300,curvy:.5,hilly:.8,bg:'moon'},
+moon:{name:'MOON BASE',ads:['adMoon'],nw:1,night:true,sky:['#000004','#0c0c18'],far:{p:'ridged',c:'#6a6a74',a:60},near:{p:'smooth',c:'#83838c',a:22},grass:['#94949a','#8c8c92'],rumble:['#f4f4f4','#e07020'],road:['#54545c','#505058'],lane:'#6ff0ff',fog:'#2c2c38',fogD:3,sprites:['moonrock','mooncr','moonrock','mooncr','moondome','lander','dish'],dens:.12,billboards:150,hazard:'moonrocksm',curvy:.5,hilly:.8,bg:'moon'},
 space:{name:'SPACE HIGHWAY',nw:1,night:true,void:1,sky:['#02020c','#1a0a3a'],far:{p:'smooth',c:'#000000',a:1},near:{p:'smooth',c:'#000000',a:1},grass:['#101020','#101020'],rumble:['#ff3ad0','#38e8ff'],road:['rgba(40,54,120,.62)','rgba(52,70,150,.62)'],lane:'#e8f8ff',fog:'#1a0a3a',fogD:3,wallL:-1.1,wallR:1.1,sprites:['astF','astF','satellite'],dens:.16,billboards:0,hazard:'astroad',curvy:.8,hilly:.4,deco:'space',bg:'space'},
 };
 // paesaggi che non entrano nel sorteggio: la città alla fine della A7 e l'arrivo su Marte
 THEMES.pieveCity={name:'PIEVE LIGURE · A7',x:1,sky:['#3a5aa8','#ffb880'],sun:'#fff0c0',sunX:.27,sunY:46,sea:'#3a78a8',seaL:1,side:'beach',wallL:-1.12,rails:[-1.3],far:{p:'ridged',c:'#7a88a8',a:70},near:{p:'ridged',c:'#5a8a58',a:40},grass:['#b8a88c','#b0a084'],rumble:['#ffffff','#2a7ac0'],road:['#6e6a68','#696563'],lane:'#ffffff',fog:'#ffd8b4',fogD:3,noTuft:1,sprites:['palm'],dens:0,billboards:0,curvy:.3,hilly:.1,deco:'pieveCity'};
-THEMES.mars={name:'MARS',ads:['adElon'],x:1,nw:1,sky:['#7a3a24','#f0b080'],far:{p:'mesas',c:'#9a4a2c',a:78},near:{p:'ridged',c:'#a85434',a:34},grass:['#c06a42','#b8643e'],rumble:['#ffffff','#e04018'],road:['#7c5648','#765144'],lane:'#fff0d8',fog:'#eab088',fogD:4,sprites:['marsrock','marscr','marsrock','marscr','marsrock','marsdome','rover','lander'],dens:.13,billboards:150,hazard:'marsrocksm',weather:'dust',g:3200,curvy:.6,hilly:.8,bg:'mars'};
+THEMES.mars={name:'MARS',ads:['adElon'],x:1,nw:1,sky:['#7a3a24','#f0b080'],far:{p:'mesas',c:'#9a4a2c',a:78},near:{p:'ridged',c:'#a85434',a:34},grass:['#c06a42','#b8643e'],rumble:['#ffffff','#e04018'],road:['#7c5648','#765144'],lane:'#fff0d8',fog:'#eab088',fogD:4,sprites:['marsrock','marscr','marsrock','marscr','marsrock','marsdome','rover','lander'],dens:.13,billboards:150,hazard:'marsrocksm',weather:'dust',curvy:.6,hilly:.8,bg:'mars'};
 // 16 tappe a partita: 8 classiche (partenza e 7 bivi) e le 7 nuove, mescolate; Marte è sempre l'arrivo
 const STAGE_MAP=[];
 
@@ -628,7 +628,9 @@ const MAXSPEED=SEG*60;
 const ACCEL=MAXSPEED/5,BRAKE=-MAXSPEED,DECEL=-MAXSPEED/5,OFFDECEL=-MAXSPEED/2,OFFLIMIT=MAXSPEED/4,CENTRIFUGAL=0.22;
 const LX=[-0.667,0,0.667],lanesOf=t=>t.lx||LX;
 const PH=0.18;
-const STAGE_LEN=1500,START_TIME=60,TIME_BONUS=52;
+const STAGE_LEN=1500,START_TIME=60;
+// secondi in più a ogni checkpoint: calano piano piano lungo il viaggio
+function timeBonus(d){return 51-Math.floor(d/6);}
 
 let segments=[],cars=[],position=0,playerX=0,speed=0,skyOffset=0,curTheme=null,score=0,battery=80;
 let stageDepth=0,forkIdx=-1,finishIdx=-1,nextChoices=null,stageStart=0,state='title';
@@ -758,7 +760,7 @@ function chooseFork(){
   // libera la memoria delle strade già passate
   for(const[t,m]of bgCache)if(t!==th&&t!==G.bgTheme&&t!==G.bgPrev&&t!==segments[Math.max(0,forkIdx-1)].theme)for(const k of['tex','side'])if(m[k]){m[k].width=0;delete m[k];}
   stageStart=forkIdx;stageDepth++;
-  if(state==='play'){const b=TIME_BONUS;G.time+=b;score+=2000*Math.min(stageDepth,7);msg('CHECKPOINT!','+'+b+' SEC  ►  '+th.name,3.2);AU.checkpoint();}
+  if(state==='play'){const b=timeBonus(stageDepth);G.time+=b;score+=2000*Math.min(stageDepth,7);msg('CHECKPOINT!','+'+b+' SEC  ►  '+th.name,3.2);AU.checkpoint();}
   buildStage(key,stageDepth);
 }
 function findSeg(z){return segments[clamp(Math.floor(z/SEG),0,segments.length-1)];}
@@ -797,7 +799,7 @@ function resetTrack(){
   // ogni partita un percorso diverso, senza paesaggi ripetuti
   const mixUp=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},all=Object.keys(THEMES).filter(k=>!THEMES[k].x);
   const pool=mixUp(all.filter(k=>!THEMES[k].nw)),fresh=mixUp(all.filter(k=>THEMES[k].nw)),steps=mixUp([...Array(7).fill(0),...fresh.map(()=>1)]);
-  STAGE_MAP.length=0;STAGE_MAP.push([pool[0]]);let pi=1;for(const n of steps)STAGE_MAP.push(n?[fresh.pop()]:[pool[pi++],pool[pi++]]);STAGE_MAP.push(['mars']);G.gy=null;G.hop=0;
+  STAGE_MAP.length=0;STAGE_MAP.push([pool[0]]);let pi=1;for(const n of steps)STAGE_MAP.push(n?[fresh.pop()]:[pool[pi++],pool[pi++]]);STAGE_MAP.push(['mars']);
   buildStage(pool[0],0);
   const want=8;for(let i=0;i<want;i++)spawnCar(PLAYERZ+(30+i*(DRAW*1.3/want))*SEG);
   G.bgTheme=THEMES[pool[0]];G.bgPrev=null;G.bgT=9;
@@ -833,7 +835,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
   else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
   if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
-function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,8),d:String(d||'').slice(0,16),sh:1};}
+function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,16),d:String(d||'').slice(0,16),sh:1};}
 const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
   load(){try{this.local=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.local=[];}this.merge();
     // vecchi record inseriti a mano in records.json
@@ -1068,14 +1070,14 @@ function update(dt){
   position+=speed*dt;
   const maxPos=(segments.length-DRAW-2)*SEG;if(position>maxPos){position=maxPos;speed=0;}
   playerX=clamp(playerX,pseg.tun?-1.08:th.wallL||-2.6,pseg.tun?1.08:th.wallR||2.6);
-  updateHop(dt,th,findSeg(position+PLAYERZ));updateStorm(dt,th);G.tunV=(G.tunV||0)+((pseg.tun?1:0)-(G.tunV||0))*Math.min(1,dt*6);
+  updateStorm(dt,th);G.tunV=(G.tunV||0)+((pseg.tun?1:0)-(G.tunV||0))*Math.min(1,dt*6);
   skyOffset+=pseg.curve*Math.min(spct,1.3)*dt*3;
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt);G.radioT=Math.max(0,G.radioT-dt);
   // collisioni
   if(playing){
     const i0=Math.floor(oldZ/SEG),i1=Math.floor((position+PLAYERZ)/SEG);
     for(let i=i0;i<=i1;i++){const s=segments[i];if(!s)continue;
-      for(let k=s.sprites.length-1;k>=0;k--){const sp=s.sprites[k];if(!sp.c||!overlap(playerX,PH,sp.offset,sp.c))continue;if((airborne||G.hop>140&&sp.haz)&&!sp.pickup)continue;
+      for(let k=s.sprites.length-1;k>=0;k--){const sp=s.sprites[k];if(!sp.c||!overlap(playerX,PH,sp.offset,sp.c))continue;if(airborne&&!sp.pickup)continue;
         if(sp.pickup){s.sprites.splice(k,1);if(sp.fire){battery=100;score+=3000;G.flash=1.4;G.fly=FLY_TIME;G.flyLand=0;msg('BURNING FLASH!','jet wings for 10 seconds 🔥 +3000',2.6);AU.supercharge();AU.whoosh();}else if(sp.auto){G.kitt=KITT_TIME;KP.path=null;score+=3000;G.flash=1;msg('KITT AUTO PILOT!','hands off for 20 seconds +3000',2.6);AU.kitt();}else if(sp.full){battery=100;score+=2000;G.flash=1.2;msg('FAST CHARGE!','battery 100% ⚡ +2000',2.2);AU.supercharge();}else{battery=Math.min(100,battery+10);score+=500;G.flash=0.5;AU.pickup();}}
         else if(G.kitt>0&&(sp.oil||sp.slick)){} // controllo di trazione di KITT
         else if(sp.oil){if(!G.spin&&G.slide<=0&&spct>0.2){if(spct>0.55)startSpin();else startSkid();}}
@@ -1109,7 +1111,7 @@ function update(dt){
   G.bgT+=dt;
   updateParticles(dt,th);
   // derapata in curva: fumo dalle gomme posteriori
-  const drifting=!(G.alt>0.1||G.hop>20)&&(playing&&Math.abs(pseg.curve)>2.5&&spct>0.65&&Math.abs(steer)>0.4)||G.slide>0||!!G.spin;
+  const drifting=!(G.alt>0.1)&&(playing&&Math.abs(pseg.curve)>2.5&&spct>0.65&&Math.abs(steer)>0.4)||G.slide>0||!!G.spin;
   G.drift=(G.drift||0)+((drifting?1:0)-(G.drift||0))*Math.min(1,dt*6);if(Math.abs(pseg.curve)>0.5)G.driftDir=Math.sign(pseg.curve);
   G.boostVis=(G.boostVis||0)+((G.boost?1:0)-(G.boostVis||0))*Math.min(1,dt*5);
   updateSmoke(dt,drifting,spct);
@@ -1322,10 +1324,7 @@ function updateStorm(dt,th){LT.v=Math.max(0,LT.v-dt*1.9);if(!th.storm)return;LT.
 let LTs=1;function LTr(){return hash(++LTs*3.7);}
 function drawBolt(){if(LT.v<0.35||!LT.pts)return;for(const[w,c]of[[7,'rgba(150,180,255,.3)'],[1.8,'#f4f8ff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();LT.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));const m=LT.pts[4];ctx.moveTo(m[0],m[1]);ctx.lineTo(m[0]+24,m[1]+22);ctx.lineTo(m[0]+30,m[1]+48);ctx.stroke();}}
 // ===== gravità bassa (Luna e Marte): sui dossi l'auto si stacca da terra =====
-function updateHop(dt,th,ps){const f=((position+PLAYERZ)%SEG)/SEG,gy=lerp(ps.p1.world.y,ps.p2.world.y,f);
-  if(!th.g||G.gy==null||Math.abs(gy-G.gy)>3000){G.gy=gy;G.cy=gy+(th.g?0:Math.max(0,(G.hop||0)-dt*900));G.cv=0;G.hop=Math.max(0,G.cy-gy);return;}
-  const vg=(gy-G.gy)/dt;G.gy=gy;G.cv-=th.g*dt;G.cy+=G.cv*dt;if(G.cy<=gy){if(G.hop>130&&state==='play'){AU.bump();G.shake=Math.max(G.shake,0.12);}G.cy=gy;G.cv=vg;}
-  else if(G.cy>gy+430){G.cy=gy+430;G.cv=Math.min(G.cv,vg);}G.hop=G.cy-gy;}
+
 const GROUND_SH=new Set(['palm','pine','snowpine','tree','bush','cactus','rock','rocksm','lavarock','house','villa','bld1','bld2','bld3','snowman','cone','barrier','sc','haystack','barn','mesa','chalet','iceblock','turbine','fence','fireflash','olive','cypress','jtree','totem','ruin','deadtree','sakura','lantern','pagoda','ltower','tank','dish','hangar','moonrock','moonrocksm','marsrock','marsrocksm','moondome','marsdome','lander','rover','lido','campanile']);
 // versioni ridotte degli sprite: da lontano restano puliti, senza sfarfallio
 function mip(im,px){while(im.width>px*2&&im.width>8){if(!im.mm){const c=document.createElement('canvas');c.width=Math.max(1,im.width>>1);c.height=Math.max(1,im.height>>1);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);im.mm=c;}im=im.mm;}return im;}
@@ -1396,12 +1395,12 @@ function drawPlayer(){
     if(G.slide>0){const f=Math.sin(G.t*16);rot=f*0.2*Math.min(1,G.slide*2);d=f<-0.5?-2:f<-0.15?-1:f>0.5?2:f>0.15?1:0;}
     else if((G.drift||0)>0.5)d=(G.driftDir||1)*2;
     if(G.slide<=0)rot+=(G.driftDir||1)*0.045*(G.drift||0);
-    img=((G.alt||0)>0.02||G.hop>5?PLAYER_FLY:PLAYER)[d+2][G.brake?1:0];}
+    img=((G.alt||0)>0.02?PLAYER_FLY:PLAYER)[d+2][G.brake?1:0];}
   const k=W/2/CAMH,w=img.w*SPS*k*psc,h=img.h*SPS*k*psc,bv=G.boostVis||0;G.carW=w;
   const bounce=(off&&spct>0.05?Math.random()*4:0)+(spct>0.05?Math.sin(G.t*30)*0.6*spct:0);
-  const alt=G.alt||0,wing=G.wing||0,hop=(G.hop||0)*W/2/CAMH*(1-alt),lift=alt*78+hop+(alt>0.3?Math.sin(G.t*2.4)*4*alt:0);
-  if(alt>0.02||hop>1){const sw=w*0.5*(1-0.3*Math.max(alt,hop/100));ctx.fillStyle=`rgba(0,0,0,${0.42-0.22*alt})`;ctx.beginPath();ctx.ellipse(W/2,H-4,sw,6*(1-0.3*alt),0,0,7);ctx.fill();}
-  ctx.save();ctx.translate(W/2,H-2+(alt>0.02||hop>1?-lift:bounce));ctx.rotate(rot+(alt>0.3?G.steerVis*0.07:0));
+  const alt=G.alt||0,wing=G.wing||0,lift=alt*78+(alt>0.3?Math.sin(G.t*2.4)*4*alt:0);
+  if(alt>0.02){const sw=w*0.5*(1-0.3*alt);ctx.fillStyle=`rgba(0,0,0,${0.42-0.22*alt})`;ctx.beginPath();ctx.ellipse(W/2,H-4,sw,6*(1-0.3*alt),0,0,7);ctx.fill();}
+  ctx.save();ctx.translate(W/2,H-2+(alt>0.02?-lift:bounce));ctx.rotate(rot+(alt>0.3?G.steerVis*0.07:0));
   if(wing>0.01){const span=w*0.72*wing,hh=h*0.36;
     for(const dr of[-1,1]){ctx.save();ctx.translate(dr*w*0.4,-h*0.44);drawWing(dr,span,dr*G.steerVis*0.05*alt,hh);ctx.restore();}}
   // col boost l'auto si abbassa e si allarga verso l'asfalto, con un bagliore azzurro sotto
@@ -1477,10 +1476,10 @@ function titleScreen(){
   {const p1='R U S H   T O   ',p2='M A R S',p3='   3';ctx.font='bold 20px Menlo,"DejaVu Sans Mono","Courier New",monospace';const x0=W/2-ctx.measureText(p1+p2+p3).width/2,x1=x0+ctx.measureText(p1).width,x2=x1+ctx.measureText(p2).width;
    T(p1,x0,92,20,'#fff');T(p2,x1,92,20,'#ff6a2a');T(p3,x2,92,20,'#fff');}
   T('16 stages · destination Mars',W/2,118,11,'#ffd0d8','center');
+  if(G.t%14>8){panel(142,136);T('◄  '+STATIONS[AU.st].name+'  ►',W/2,150,11,'#fff','center');drawHof(169,-1,11);return;}
   panel(146,112);
   T('RADIO',W/2,154,10,'#ffd24a','center');
   T('◄  '+STATIONS[AU.st].name+'  ►',W/2,168,14,'#fff','center');
-  if(G.t%14>8){panel(146,112);T('◄  '+STATIONS[AU.st].name+'  ►',W/2,152,11,'#fff','center');drawHof(170,-1,11);return;}
   if(IS_TOUCH){
     if(((G.t*2)|0)%2)T('TAP THE SCREEN TO START',W/2,192,14,'#4af06a','center');
     T(tiltActive()?'tilt the phone to steer · BRAKE & BOOST (right)':'◄ ► steer (left) · BRAKE & BOOST (right)',W/2,216,10,'#ccc','center');
@@ -1495,7 +1494,7 @@ function titleScreen(){
 function drawHof(y,hl,sz){T('★ HALL OF FAME ★',W/2,y,sz,'#ffd24a','center');
   if(!HOF.list.length){T('still empty: set the first record!',W/2,y+sz+8,sz-3,'#aaa','center');return;}
   HOF.list.forEach((e,i)=>{const yy=y+(sz+6)*(i+1)+2,col=i===hl&&((G.t*6)|0)%2?'#fff':(i===0?'#ffe060':'#9ff');
-    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  T'+e.st+(e.sh?' ':'*')+' '+(hofShort(e.d)||'           '),W/2,yy,sz-2,col,'center');});
+    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  STAGE '+String(e.st).padEnd(2,' ')+(e.sh?' ':'*')+' '+(hofShort(e.d)||'           '),W/2,yy,sz-2,col,'center');});
   if(sz>12&&HOF.list.some(e=>!e.sh))T('* = on its way to the global board',W/2,y+(sz+6)*6+4,9,'#aaa','center');}
 function endScreen(){
   const fin=state==='finish';

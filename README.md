@@ -7,7 +7,6 @@ A 90s-style pseudo-3D arcade racer: drive a red Juniper across 16 stages, all th
 ## What's new in Juniper Rush to Mars 3
 - **16 stages, 23 landscapes, a new random route every game:** 8 classic stages (with a left or right choice at every fork) are shuffled with 7 special ones: Space Highway, Moon Base, Launch Site, Undersea Tunnel, Jungle Temple, Thunderstorm and Cherry Blossom. The last stage is always **Mars**.
 - **Two Italian roads:** Alba Adriatica on the two-lane A14, with beaches, umbrellas and breakwaters on the left; Pieve Ligure on the A7, with bends and tunnels, ending in a pastel-coloured town by the sea.
-- **Low gravity** on the Moon and on Mars: the car takes off over the crests.
 - **A more detailed car:** a higher-resolution red Juniper that turns slightly in perspective when you steer.
 - **Tilt steering:** on a phone, turn on *TILT STEERING* on the title screen and steer by tilting the phone like a wheel (on iPhone, allow Motion & Orientation access).
 - **Car radio:** seven stations (synthwave, house, tropical, funk, lo-fi, trap, drum & bass) plus shuffle. Every song is composed on the fly, with its own key, melody, structure and title.
