@@ -1055,7 +1055,7 @@ function update(dt){
   if(state==='countdown')speed=0;
   // batteria
   if(playing){
-    battery-=dt*(1.2*spct+(G.boost?6:0));
+    battery-=dt*(1.2*spct+(G.boost?6:0))*(G.kitt>0?0.5:1); // con KITT si consuma la metà
     if(brk&&spct>0.05)battery+=dt*1.2*spct;
     battery=clamp(battery,0,100);
     G.lowT-=dt;
@@ -1377,8 +1377,9 @@ function kittDrive(dt,pseg,grip){// le ricariche vicine vengono attirate verso l
   const s=clamp(speed/MAXSPEED*pseg.curve*CENTRIFUGAL/(grip*grip)+(x-playerX)*7-G.wind*0.27/grip,-1,1);
   // curve in arrivo: quanta sterzata serve a questa velocità
   let nd=0;for(let i=0;i<50;i+=5){const g=segments[pseg.index+i];if(g){const r=g.theme.grip||1;nd=Math.max(nd,Math.abs(g.curve)*CENTRIFUGAL/(r*r));}}const v=speed/MAXSPEED;
-  const calm=KP.hit>20&&nd*1.3<0.55;KP.b=battery>72?true:battery<48?false:KP.b;
-  return{s,acc:v<0.3||KP.hit>7&&nd*v<0.7,brk:v>0.4&&(KP.hit<6||nd*v>0.85),bst:calm&&KP.b};}
+  // boost sempre acceso, tranne in frenata o con la batteria quasi vuota (per non restare a secco)
+  KP.b=battery>18?true:battery<8?false:KP.b;const brk=v>0.4&&(KP.hit<(v>1?6+(v-1)*14:6)||nd*v>0.85);
+  return{s,acc:v<0.3||KP.hit>(v>1?7+(v-1)*14:7)&&nd*v<0.7,brk,bst:!brk&&KP.b!==false};}
 function kittHud(y){const w=150,x=W/2-w/2,k=0.5-0.5*Math.cos(G.t*3.6),c=x+10+k*(w-20);T('KITT AUTO PILOT '+Math.ceil(G.kitt)+'s',W/2,y,11,G.kitt<4&&((G.t*4)|0)%2?'#fff':'#ff5a4a','center');
   ctx.fillStyle='rgba(20,0,0,.75)';ctx.fillRect(x,y+14,w,7);for(let i=0;i<15;i++){const q=x+5+i*10,d=Math.abs(q+4-c);ctx.fillStyle=d<34?`rgba(255,${d<8?120:30},${d<8?90:20},${1-d/36})`:'rgba(120,0,0,.35)';ctx.fillRect(q-3,y+15.5,8,4);}
   ctx.fillStyle='#ff3a2a';ctx.fillRect(x,y+22,w*G.kitt/KITT_TIME,1.5);}

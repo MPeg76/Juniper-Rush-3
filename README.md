@@ -10,7 +10,7 @@ A 90s-style pseudo-3D arcade racer: drive a red Juniper across 16 stages, all th
 - **A more detailed car:** a higher-resolution red Juniper that turns slightly in perspective when you steer.
 - **Tilt steering:** on a phone, turn on *TILT STEERING* on the title screen and steer by tilting the phone like a wheel (on iPhone, allow Motion & Orientation access).
 - **Car radio:** seven stations (synthwave, house, tropical, funk, lo-fi, trap, drum & bass) plus shuffle. Every song is composed on the fly, with its own key, melody, structure and title.
-- **KITT Auto Pilot:** grab the steering wheel (two per game) and the car drives itself for 20 seconds, dodging obstacles and collecting every charge.
+- **KITT Auto Pilot:** grab the steering wheel (two per game) and the car drives itself for 20 seconds, dodging obstacles and collecting every charge, with the boost on and half the usual battery use.
 - Fully in English.
 
 ## Controls
