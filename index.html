@@ -426,6 +426,7 @@ function mkBB(d){return mk(160,100,(g)=>{
 });}
 const BBN=BB_DATA.map((d,i)=>{const n='bb'+i;SPR[n]=mkBB(d);return n;});
 SPR.billboard=SPR.bb0;
+const BB_VA=BBN.slice(0,7); // Varese, laghi e Svizzera: solo nella tappa VARESE LAKES; altrove il cartello Juniper (bb7)
 
 // ===== nuovi sprite per le tappe di Juniper Rush 3 =====
 // balla di fieno rotonda che rotola (4 fotogrammi di rotazione)
@@ -621,7 +622,7 @@ function addRoad(enter,hold,leave,curve,hill){const sy=lastY(),ey=sy+hill*SEG,to
   for(i=0;i<leave;i++)addSeg(easeInOut(curve,0,i/leave),easeInOut(sy,ey,(enter+hold+i)/tot));}
 function halfW(n){const d=SD[n];return SPR[d.img||n].w*d.s*SPS/2/RW;}
 for(const n of BBN)SD[n]={s:2.6,c:.1};
-function placeSprite(i,n,offset,up){const sg=segments[i];if(!sg)return;if(n==='billboard')n=pick(BBN);const d=SD[n];
+function placeSprite(i,n,offset,up){const sg=segments[i];if(!sg)return;if(n==='billboard')n=sg.theme===THEMES.lakes?pick(BB_VA):'bb7';const d=SD[n];
   sg.sprites.push({img:SPR[d.img||n],s:d.s,c:d.c,haz:!!d.haz,slick:!!d.slick,oil:!!d.oil,pickup:!!d.pickup,full:!!d.full,fire:!!d.fire,roll:!!d.roll,offset,name:n,up:up===undefined?d.up||0:up,fl:!!d.fl});}
 function signName(key,dir){const n='fs_'+key+dir;if(!SPR[n]){SPR[n]=mkSign(THEMES[key].name,dir);SD[n]={s:1.4,c:.06};}return n;}
 
