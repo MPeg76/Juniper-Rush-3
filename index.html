@@ -394,7 +394,8 @@ const BB_DATA=[
 function bbIcon(g,ic,x,y,s){
   g.save();rr(g,x,y,s,s,5,'#fff');g.beginPath();g.rect(x+2,y+2,s-4,s-4);g.clip();
   const X=v=>x+2+v*(s-4),Y=v=>y+2+v*(s-4);
-  if(ic==='swiss'){R(g,'#e01020',x,y,s,s);R(g,'#fff',X(0.4),Y(0.18),(s-4)*0.2,(s-4)*0.64);R(g,'#fff',X(0.18),Y(0.4),(s-4)*0.64,(s-4)*0.2);}
+  if(typeof ic==='function')ic(g,X,Y,s-4);
+  else if(ic==='swiss'){R(g,'#e01020',x,y,s,s);R(g,'#fff',X(0.4),Y(0.18),(s-4)*0.2,(s-4)*0.64);R(g,'#fff',X(0.18),Y(0.4),(s-4)*0.64,(s-4)*0.2);}
   else if(ic==='bolt'){R(g,'#1a3a9a',x,y,s,s);poly(g,[X(.6),Y(.08),X(.22),Y(.56),X(.48),Y(.56),X(.38),Y(.92),X(.8),Y(.4),X(.54),Y(.4)],'#ffe000');}
   else{
     const sky=g.createLinearGradient(0,y,0,y+s);sky.addColorStop(0,'#5ab0ff');sky.addColorStop(1,'#cfeaff');g.fillStyle=sky;g.fillRect(x,y,s,s);
@@ -520,6 +521,19 @@ lazy('weed',50,90,g=>{for(let i=0;i<6;i++){const x=6+i*7.5,h=50+(i*23)%38;g.stro
 [['#ffb020','#ff6a10'],['#4ad0ff','#2a70e0'],['#ff6a9a','#c83a8a']].forEach(([a,b],k)=>lazy('fish'+k,120,70,g=>{const r=rnd(k+61);for(let i=0;i<7;i++){const x=16+r()*84,y=9+i*8.4,q=4.6+r()*3,d=k===1?-1:1;g.save();g.translate(x,y);g.scale(d,1);ell(g,0,0,q*1.5,q*0.7,a);poly(g,[-q*1.2,0,-q*2.2,-q*0.7,-q*2.2,q*0.7],b);R(g,b,-q*0.2,-q*0.6,q*0.35,q*1.2);circ(g,q*0.9,-q*0.12,q*0.17,'#111');g.restore();}}));
 lazy('whale',240,90,g=>{g.fillStyle=lg(g,0,10,0,80,'#4a7898','#2a4a68','#a8c4d4');g.beginPath();g.moveTo(8,46);g.quadraticCurveTo(18,12,90,14);g.quadraticCurveTo(160,18,200,40);g.quadraticCurveTo(216,30,236,14);g.quadraticCurveTo(228,42,212,48);g.quadraticCurveTo(224,54,236,72);g.quadraticCurveTo(210,68,196,54);g.quadraticCurveTo(140,80,70,76);g.quadraticCurveTo(14,74,8,46);g.fill();g.strokeStyle='rgba(20,40,60,.35)';g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();g.moveTo(16+i*2,60+i*2.4);g.quadraticCurveTo(60,66+i*2,104,64+i*2);g.stroke();}poly(g,[84,64,120,88,112,62],'#2a4a68');circ(g,38,46,2.4,'#0a1420');circ(g,38.8,45.3,0.8,'#fff');});
 
+// ===== cartelloni di Alba Adriatica e Pieve Ligure =====
+const plate=(g,X,Y,s,tb)=>{R(g,tb,X(-.1),Y(-.1),s*1.2,s*1.2);ell(g,X(.5),Y(.56),s*.42,s*.35,'rgba(0,0,0,.25)');ell(g,X(.5),Y(.52),s*.42,s*.35,'#fff');ell(g,X(.5),Y(.52),s*.33,s*.27,'#e8e8ea');};
+const slab=(g,X,Y,s)=>{poly(g,[X(.06),Y(.42),X(.62),Y(.16),X(.96),Y(.5),X(.4),Y(.84)],'#e2a648');poly(g,[X(.06),Y(.42),X(.4),Y(.84),X(.4),Y(.95),X(.06),Y(.53)],'#a8682a');poly(g,[X(.4),Y(.84),X(.96),Y(.5),X(.96),Y(.61),X(.4),Y(.95)],'#c48238');};
+const inSlab=(u,v)=>[.06+.56*u+.34*v,.42-.26*u+.42*v];
+const ADS={
+  adAlba:{l1:'BENVENUTI AD',l2:'ALBA ADRIATICA',bg:['#0a5aa8','#2ab0d8'],fg:'#fff',ic(g,X,Y,s){R(g,'#8fd4ff',X(-.1),Y(-.1),s*1.2,s);circ(g,X(.78),Y(.2),s*.11,'#ffe060');R(g,'#1f86c8',X(-.1),Y(.45),s*1.2,s*.2);R(g,'#f0dca8',X(-.1),Y(.64),s*1.2,s*.5);R(g,'#fff',X(-.1),Y(.62),s*1.2,1.5);R(g,'#8a6a4a',X(.4),Y(.34),1.8,s*.5);for(let i=0;i<6;i++){const a=Math.PI+i*Math.PI/6;g.fillStyle=i%2?'#e8382a':'#fff';g.beginPath();g.moveTo(X(.42),Y(.2));g.arc(X(.42),Y(.46),s*.27,a,a+.54);g.closePath();g.fill();}}},
+  adArgento:{l1:'SPIAGGIA',l2:"D'ARGENTO",bg:['#3a4e62','#8fa3b4'],fg:'#fff',ic(g,X,Y,s){R(g,'#16305a',X(-.1),Y(-.1),s*1.2,s);circ(g,X(.5),Y(.24),s*.13,'#f4f8ff');R(g,'#2a5a90',X(-.1),Y(.45),s*1.2,s*.3);for(let i=0;i<7;i++)R(g,'#eaf4ff',X(.5-(.05+(i%3)*.05)),Y(.47+i*.035),s*(.1+(i%3)*.1),1.2);g.fillStyle=lg(g,X(0),0,X(1),0,'#aab8c4','#ffffff','#b8c6d0');g.beginPath();g.moveTo(X(-.1),Y(.74));g.quadraticCurveTo(X(.5),Y(.62),X(1.1),Y(.8));g.lineTo(X(1.1),Y(1.1));g.lineTo(X(-.1),Y(1.1));g.fill();}},
+  adTrofie:{l1:'TROFIE',l2:'AL PESTO',bg:['#1f6a2a','#5ab04a'],fg:'#fff',ic(g,X,Y,s){plate(g,X,Y,s,'#d8b888');const r=rnd(8);g.lineCap='round';for(let i=0;i<34;i++){const a=r()*6.28,q=Math.sqrt(r())*.24,x=X(.5+Math.cos(a)*q*1.1),y=Y(.5+Math.sin(a)*q*.8),b=r()*3.14,l=s*.07;g.strokeStyle=['#6a9a3a','#a8c460','#dcd890'][i%3];g.lineWidth=2.4;g.beginPath();g.moveTo(x-Math.cos(b)*l,y-Math.sin(b)*l);g.quadraticCurveTo(x+2,y-2,x+Math.cos(b)*l,y+Math.sin(b)*l);g.stroke();}ell(g,X(.45),Y(.4),s*.09,s*.05,'#1f8a34');ell(g,X(.58),Y(.4),s*.09,s*.05,'#2fa444');}},
+  adCipolle:{l1:'FOCACCIA',l2:'ALLE CIPOLLE',bg:['#8a3a78','#d878a8'],fg:'#fff',ic(g,X,Y,s){R(g,'#f4e8d4',X(-.1),Y(-.1),s*1.2,s*1.2);slab(g,X,Y,s);const r=rnd(4);g.lineWidth=1.5;for(let i=0;i<22;i++){const[x,y]=inSlab(.1+r()*.8,.1+r()*.8),a=r()*6.28;g.strokeStyle=['#fff8e8','#f0d8e0','#b86a9a'][i%3];g.beginPath();g.ellipse(X(x),Y(y),s*.07,s*.045,a,0,4.4);g.stroke();}}},
+  adRecco:{l1:'FOCACCIA',l2:'DI RECCO',bg:['#c8401e','#f0a030'],fg:'#fff',ic(g,X,Y,s){R(g,'#7a4a2a',X(-.1),Y(-.1),s*1.2,s*1.2);slab(g,X,Y,s);const r=rnd(15);for(let i=0;i<13;i++){const[x,y]=inSlab(.12+r()*.76,.12+r()*.76),q=.04+r()*.045;ell(g,X(x),Y(y),s*q*1.4,s*q,'#fffaf0');}for(let i=0;i<9;i++){const[x,y]=inSlab(.1+r()*.8,.1+r()*.8);ell(g,X(x),Y(y),s*.035,s*.022,'#8a4a1a');}}}
+};
+for(const k in ADS){let im=null;Object.defineProperty(SPR,k,{configurable:true,enumerable:true,get(){return im||(im=mkBB(ADS[k]));}});}
+
 // dati sprite: s=scala, c=mezza larghezza collisione (unità strada), haz=ostacolo in carreggiata
 const SD={palm:{s:1.7,c:.06},pine:{s:1.8,c:.08},snowpine:{s:1.8,c:.08},tree:{s:1.9,c:.08},bush:{s:1.2,c:0},cactus:{s:1.6,c:.06},
   rock:{s:1.8,c:.15},rocksm:{img:'rock',s:.7,c:.08,haz:1},lavarock:{s:1.3,c:.12,haz:1},house:{s:2.6,c:.3},villa:{s:2.6,c:.3},
@@ -528,6 +542,7 @@ const SD={palm:{s:1.7,c:.06},pine:{s:1.8,c:.08},snowpine:{s:1.8,c:.08},tree:{s:1
   puddle:{s:2.2,c:.16,haz:1,slick:1},ice:{s:2.2,c:.16,haz:1,slick:1},snowman:{s:1.5,c:.06},bolt:{s:1.4,c:.12,pickup:1},superT:{s:1.6,c:.15,pickup:1,full:1},fireflash:{s:1.6,c:.15,pickup:1,fire:1},
   hay:{s:1.5,c:.16,haz:1,roll:1},tumble:{s:1.3,c:.1,haz:1,roll:1},haystack:{s:2.2,c:.2},turbine:{s:3.4,c:.06},barn:{s:2.8,c:.3},fence:{s:1.6,c:0},
   mesa:{s:4.2,c:.5},chalet:{s:2.6,c:.3},iceblock:{s:1.6,c:.14},boat:{s:1.8,c:0},
+  adAlba:{s:3,c:.1},adArgento:{s:3,c:.1},adTrofie:{s:3,c:.1},adCipolle:{s:3,c:.1},adRecco:{s:3,c:.1},
   umb0:{s:1.7,c:0},umb1:{s:1.7,c:0},umb2:{s:1.7,c:0},umb3:{s:1.7,c:0},lido:{s:2,c:0},scogli:{s:3,c:0},olive:{s:2,c:.08},cypress:{s:2,c:.07},hwyA14:{s:2.4,c:.1},hwyA14b:{s:2.4,c:.1},hwyA7:{s:2.4,c:.1},hwyA7b:{s:2.4,c:.1},
   lig0:{s:3,c:.35},lig1:{s:3,c:.35},lig2:{s:3,c:.35},lig3:{s:3,c:.35},lig4:{s:3,c:.35},campanile:{s:3.6,c:.2},
   jtree:{s:2.4,c:.1},fern:{s:1.4,c:0},ruin:{s:4,c:.5},totem:{s:1.8,c:.08},log:{s:1.5,c:.14,haz:1,roll:1},deadtree:{s:2,c:.08},pylon:{s:4,c:.08},
@@ -551,8 +566,8 @@ glacier:{name:'GLACIER ROAD',night:true,aurora:true,sky:['#06122a','#2a5a7a'],fa
 riviera:{name:'GOLDEN RIVIERA',sky:['#1a8ae8','#b8ecff'],sun:'#fffbd0',sea:'#1a80d0',far:{p:'smooth',c:'#5aa0d0',a:40},near:{p:'smooth',c:'#4aa040',a:14},grass:['#e8d8a0','#e0cf94'],rumble:['#ffffff','#2a8ae0'],road:['#7a7a7a','#747474'],lane:'#ffffff',fog:'#d8f4ff',fogD:3,sprites:['palm','villa','palm','bush','villa'],dens:.14,hazard:'cone',curvy:.6,hilly:.4},
 volcano:{name:'VOLCANO LAND',night:true,sky:['#100404','#801c08'],far:{p:'volcano',c:'#2a0a06',a:130},near:{p:'ridged',c:'#1a0806',a:40},grass:['#2a1a16','#251612'],rumble:['#ff6a00','#301010'],road:['#3a3030','#352c2c'],lane:'#ff9a30',fog:'#601808',fogD:4,sprites:['lavarock','rock','lavarock'],dens:.15,hazard:'lavarock',weather:'embers',curvy:.7,hilly:.7},
 neon:{name:'NEON NIGHT',night:true,sky:['#0a0220','#5a0a6a'],bigsun:true,far:{p:'ridged',c:'#2a0a4a',a:70},near:{p:'smooth',c:'#120424',a:22},grass:['#1a0630','#22083c'],rumble:['#ff2ad8','#22e8ff'],road:['#1c1428','#181224'],lane:'#22e8ff',fog:'#3a0a5a',fogD:3,sprites:['palm','palm'],lamps:true,dens:.08,hazard:'cone',curvy:.6,hilly:.3},
-adriatica:{name:'ALBA ADRIATICA · A14',sky:['#5a86c8','#ffd2a0'],sun:'#fff0c0',sunX:.24,sunY:34,sea:'#3a86b4',seaL:1,far:{p:'smooth',c:'#8a9ab0',a:44},near:{p:'smooth',c:'#6a9a58',a:22},grass:['#7fae52','#78a64c'],rumble:['#e8e8e8','#d8d8d8'],road:['#6c6a6a','#676565'],lane:'#ffffff',fog:'#ffe2c4',fogD:3,lx:[-0.5,0.5],wallL:-1.12,side:'beach',rails:[-1.3,1.3],sprites:['olive','cypress','house','tree','bush'],dens:.1,billboards:240,hazard:'cone',curvy:.25,hilly:.1,deco:'adriatica'},
-pieve:{name:'PIEVE LIGURE · A7',sky:['#4a78c0','#ffdcb0'],sun:'#fff0c8',far:{p:'ridged',c:'#6f86a0',a:104},near:{p:'ridged',c:'#4c7a4a',a:62},grass:['#5f8a48','#598244'],rumble:['#ececec','#d4d4d4'],road:['#66666a','#616165'],lane:'#ffffff',fog:'#f4e4d0',fogD:4,rails:[-1.3,1.3],tunnels:4,rock:'#5c7a4c',sprites:['cypress','olive','pine','tree','rock','house'],dens:.26,billboards:300,hazard:'cone',curvy:1,hilly:.7,deco:'a7',endKey:'pieveCity'},
+adriatica:{name:'ALBA ADRIATICA · A14',sky:['#5a86c8','#ffd2a0'],sun:'#fff0c0',sunX:.24,sunY:34,sea:'#3a86b4',seaL:1,far:{p:'smooth',c:'#8a9ab0',a:44},near:{p:'smooth',c:'#6a9a58',a:22},grass:['#7fae52','#78a64c'],rumble:['#e8e8e8','#d8d8d8'],road:['#6c6a6a','#676565'],lane:'#ffffff',fog:'#ffe2c4',fogD:3,lx:[-0.5,0.5],wallL:-1.12,side:'beach',rails:[-1.3,1.3],sprites:['olive','cypress','house','tree','bush'],dens:.1,billboards:0,hazard:'cone',curvy:.25,hilly:.1,deco:'adriatica'},
+pieve:{name:'PIEVE LIGURE · A7',sky:['#4a78c0','#ffdcb0'],sun:'#fff0c8',far:{p:'ridged',c:'#6f86a0',a:104},near:{p:'ridged',c:'#4c7a4a',a:62},grass:['#5f8a48','#598244'],rumble:['#ececec','#d4d4d4'],road:['#66666a','#616165'],lane:'#ffffff',fog:'#f4e4d0',fogD:4,rails:[-1.3,1.3],tunnels:4,rock:'#5c7a4c',sprites:['cypress','olive','pine','tree','rock','house'],dens:.26,billboards:0,hazard:'cone',curvy:1,hilly:.7,deco:'a7',endKey:'pieveCity'},
 undersea:{name:'UNDERSEA TUNNEL',nw:1,sky:['#1a7ab0','#0a3a68'],far:{p:'ridged',c:'#0e4a70',a:60},near:{p:'ridged',c:'#0a3a56',a:30},grass:['#b8a878','#b0a070'],rumble:['#e8f4ff','#20b0d8'],road:['#4a5a68','#465662'],lane:'#c8f4ff',fog:'#0e4a76',fogD:5,glass:1,beams:1,sprites:['coral','weed','coral','weed','rock'],dens:.22,billboards:0,hazard:'puddle',weather:'bubbles',curvy:.6,hilly:.4,deco:'undersea',bg:'undersea'},
 jungle:{name:'JUNGLE TEMPLE',nw:1,sky:['#4aa0b8','#d8f0c8'],sun:'#fffbe0',far:{p:'ridged',c:'#5a9a88',a:80},near:{p:'ridged',c:'#2a6a3c',a:48},grass:['#2f7a34','#2a7030'],rumble:['#e8dcb0','#8a6a34'],road:['#7c7260','#766c5a'],lane:'#f4e8c0',fog:'#cfe8c8',fogD:5,sprites:['jtree','fern','jtree','fern','totem','jtree'],dens:.34,billboards:0,hazard:'log',curvy:.8,hilly:.6,deco:'jungle'},
 storm:{name:'THUNDERSTORM',nw:1,night:true,noStars:1,sky:['#0c1020','#3c4458'],far:{p:'ridged',c:'#262e40',a:80},near:{p:'smooth',c:'#161c28',a:28},grass:['#26382e','#22332a'],rumble:['#d8dce4','#c89a20'],road:['#34383e','#303439'],lane:'#ffe060',fog:'#2a3244',fogD:5,sprites:['deadtree','pine','deadtree','bush','barn'],dens:.13,hazard:'puddle',weather:'rain',grip:.82,curvy:.6,hilly:.5,deco:'storm',storm:1},
@@ -623,14 +638,16 @@ function genPiece(th,depth){
   else{const h=pick([4,6,8]);addRoad(10,10,10,0,h);addRoad(10,10,10,0,-h);addRoad(10,10,10,0,h);addRoad(10,10,10,0,-h);}
 }
 // ===== allestimento particolare di alcuni paesaggi =====
+const LIG_ADS=['adTrofie','adCipolle','adRecco'];
 const DECO={
   beach(i){const c='umb'+((i/5|0)>>3)%4;if(i%5===0&&i%90>8)placeSprite(i,c,-2.45);if(i%5===2&&i%48<30)placeSprite(i,c,-3.2);if(i%16===0)placeSprite(i,'scogli',-6.3);},
   adriatica(i,a){ // a sinistra spiaggia, ombrelloni e scogliere frangiflutti; a destra cartelli verdi dell'autostrada
     DECO.beach(i);if(i%90===50)placeSprite(i,'lido',-2.25);
+    if(i%130===65)placeSprite(i,i%260===65?'adAlba':'adArgento',1.35+halfW('adAlba'));
     if(i%260===130)placeSprite(i,i%520===130?'hwyA14':'hwyA14b',1.3+halfW('hwyA14'));},
-  a7(i){if(i%230===70)placeSprite(i,i%460===70?'hwyA7':'hwyA7b',1.3+halfW('hwyA7'));},
+  a7(i){if(i%115===12)placeSprite(i,LIG_ADS[(i/115|0)%3],1.35+halfW('adRecco'));if(i%230===70)placeSprite(i,i%460===70?'hwyA7':'hwyA7b',1.3+halfW('hwyA7'));},
   pieveCity(i){if(i%6===0)for(const sd of[1]){const n='lig'+(Math.abs(Math.floor(hash(i*sd+3)*5))%5);placeSprite(i,n,sd*(1.42+halfW(n)+hash(i+sd)*0.35));}
-    DECO.beach(i);if(i%70===30)placeSprite(i,'boat',-5.9);if(i%120===60)placeSprite(i,'campanile',3.1);if(i%24===12){placeSprite(i,'palm',-1.36);placeSprite(i,'palm',1.36);}},
+    DECO.beach(i);if(i%90===45)placeSprite(i,LIG_ADS[(i/90|0)%3],-1.35-halfW('adRecco'));if(i%70===30)placeSprite(i,'boat',-5.9);if(i%120===60)placeSprite(i,'campanile',3.1);if(i%24===12){placeSprite(i,'palm',-1.36);placeSprite(i,'palm',1.36);}},
   undersea(i){if(i%9===0&&Math.random()<0.6)placeSprite(i,'fish'+rint(0,2),pick([-1,1])*(2.9+Math.random()*3),600+Math.random()*2600);if(i%210===120)placeSprite(i,'whale',pick([-1,1])*(6+Math.random()*2),2400);},
   jungle(i){if(i%190===90)placeSprite(i,'ruin',pick([-1,1])*(1.6+halfW('ruin')));},
   storm(i){if(i%44===10)placeSprite(i,'pylon',2.6);},
