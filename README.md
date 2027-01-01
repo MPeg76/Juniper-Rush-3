@@ -14,8 +14,8 @@ A 90s-style pseudo-3D arcade racer: drive a red Juniper across 16 stages, all th
 - Fully in English.
 
 ## Controls
-- **Phone:** ◄ ► on the left (or tilt), BRAKE and BOOST on the right; the car accelerates by itself. Tap top center to pause.
-- **Keyboard:** arrows or WASD, SPACE boost, P pause, M radio on/off, R change station, N next song. On touch screens, tap the top right corner to change station and the top left corner to turn the radio on or off. Gamepads work too.
+- **Phone:** ◄ ► on the left (or tilt), BRAKE and BOOST on the right; the car accelerates by itself. The button in the top right corner opens the race menu: resume, restart or exit.
+- **Keyboard:** arrows or WASD, SPACE boost, P or ESC race menu (resume, restart, exit), M radio on/off, R change station, N next song. On touch screens, tap the score to change station and the top left corner to turn the radio on or off. Gamepads work too.
 
 ## Hall of Fame
 The leaderboard is shared with Juniper Rush 2. If you make the top 10 and enter a nickname, the record is sent to the shared board (a Google Form linked to a Google Sheet) and shows up for everyone a few seconds later. Records marked `*` are still on their way: the game resends them when it is back online.

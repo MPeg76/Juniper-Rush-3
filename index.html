@@ -885,10 +885,10 @@ addEventListener('appinstalled',()=>{SHOW_INST=false;});
 // Android nel browser: schermo intero e orizzontale quando parte la gara
 function goFull(){if(!IS_ANDROID||IS_APP||document.fullscreenElement)return;const el=document.documentElement;if(!el.requestFullscreen)return;
   try{const p=el.requestFullscreen({navigationUI:'hide'});if(p)p.then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>{});}catch(_){}}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state==='play')state='pause';});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state==='play')pauseGame();});
 // tasto Indietro di Android: prima mette in pausa, poi torna al menu, invece di chiudere il gioco
 let backArmed=false;function armBack(){if(IS_ANDROID&&!backArmed){backArmed=true;try{history.pushState({jr3:1},'');}catch(_){backArmed=false;}}}
-addEventListener('popstate',()=>{backArmed=false;if(state==='play'||state==='countdown'){state='pause';armBack();}else if(state!=='title')initTitle();});
+addEventListener('popstate',()=>{backArmed=false;if(state==='play'||state==='countdown'){pauseGame();armBack();}else if(state!=='title')initTitle();});
 // schermo sempre acceso durante la gara (con la guida a inclinazione non si tocca lo schermo)
 let wake=null,wakeBusy=false;function keepAwake(){const want=state==='play'||state==='countdown';
   if(want&&!wake&&!wakeBusy&&navigator.wakeLock&&!document.hidden){wakeBusy=true;navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null;});}).catch(()=>{}).then(()=>{setTimeout(()=>{wakeBusy=false;},3000);});}
@@ -903,6 +903,22 @@ shareBtn.addEventListener('click',()=>{const e=G.lastEntry;if(!e)return;
   const copy=()=>{try{navigator.clipboard.writeText(text).then(()=>msg('RECORD COPIED!','paste it in a message',2.5),()=>msg('COPY FAILED','',2));}catch(_){msg('COPY FAILED','',2);}};
   if(navigator.share)navigator.share({title:'Juniper Rush to Mars 3',text}).catch(err=>{if(err&&err.name!=='AbortError')copy();});else copy();});
 function saveHi(){G.hofRank=-1;G.nickShown=false;G.needName=HOF.qualifies(Math.floor(score));if(score>hiScore){hiScore=Math.floor(score);G.newHi=true;try{localStorage.setItem('juniperRush3Hi',hiScore);}catch(e){}}}
+
+// ---------- menu di gara: pulsante in alto a destra ----------
+const MBTN={x:W-48,y:6,w:38,h:30},onMBtn=p=>p.x>W-60&&p.y<50; // area di tocco più grande del disegno
+const MENU=[['RESUME',()=>resumeGame()],['RESTART',()=>startGame()],['EXIT TO MENU',()=>initTitle()]],menuY=i=>120+i*42;
+let menuSel=0;
+function pauseGame(){if(state!=='play'&&state!=='countdown')return;G.pausedFrom=state;menuSel=0;state='pause';}
+function resumeGame(){state=G.pausedFrom||'play';}
+function menuAt(p){if(Math.abs(p.x-W/2)<130)for(let i=0;i<MENU.length;i++)if(p.y>=menuY(i)-2&&p.y<menuY(i)+36)return i;return -1;}
+function radioStep(d){AU.setStation((AU.st+STATIONS.length+d)%STATIONS.length);}
+function drawMenuBtn(){const b=MBTN;ctx.globalAlpha=.85;rr(ctx,b.x-1.5,b.y-1.5,b.w+3,b.h+3,7,'#ffd000');rr(ctx,b.x,b.y,b.w,b.h,6,'#14142e');ctx.globalAlpha=1;
+  ctx.fillStyle='#fff';for(let i=0;i<3;i++)ctx.fillRect(b.x+10,b.y+8+i*6,b.w-20,2.5);}
+function drawMenu(){panel(74,234);T('PAUSE',W/2,86,22,'#ffe040','center');
+  MENU.forEach(([t],i)=>{const on=i===menuSel,y=menuY(i);rr(ctx,W/2-122,y-2,244,38,7,on?'#ffd000':'#55557a');rr(ctx,W/2-120,y,240,34,6,on?'#c8102e':'#1a1a3a');T(t,W/2,y+10,15,'#fff','center');});
+  T('◄  '+STATIONS[AU.st].name+(AU.on?'':' (OFF)')+'  ►',W/2,254,12,'#8ff','center');
+  T('restarting or exiting does not save your score',W/2,277,9,'#aaa','center');
+  if(!TOUCH.on)T('▲ ▼ choose · ENTER confirm · P resume · Q exit',W/2,291,9,'#aaa','center');}
 
 // ---------- input ----------
 const K={};
@@ -923,14 +939,15 @@ function touchZones(){TOUCH.left=TOUCH.right=TOUCH.brake=TOUCH.boost=false;
     else if(p.x>W*0.84)TOUCH.boost=true;else if(p.x>W*0.66)TOUCH.brake=true;}}
 function tap(p){
   if(state==='title'){if(p.y>155&&p.y<190&&Math.abs(p.x-W/2)>40&&Math.abs(p.x-W/2)<200){onPress(p.x<W/2?'ArrowLeft':'ArrowRight');return;}startGame();}
-  else if(state==='pause'){if(p.y>175&&p.y<205)initTitle();else state='play';}
+  else if(state==='pause'){const i=menuAt(p);if(i>=0)MENU[i][1]();else if(p.y>244&&p.y<274&&Math.abs(p.x-W/2)<200)radioStep(p.x<W/2?-1:1);else if(onMBtn(p))resumeGame();}
   else if(state==='gameover'||state==='finish'){if(G.endT>1.5&&!G.needName)startGame();}
-  else if(state==='play'){if(p.y<50&&Math.abs(p.x-W/2)<110)state='pause';else if(p.y<50&&p.x<110)AU.toggle();else if(p.y<50&&p.x>W-110)AU.setStation((AU.st+1)%STATIONS.length);}
+  else if(state==='countdown'){if(onMBtn(p))pauseGame();}
+  else if(state==='play'){if(onMBtn(p)||p.y<50&&Math.abs(p.x-W/2)<110)pauseGame();else if(p.y<50&&p.x<110)AU.toggle();else if(p.y<50&&p.x>W-160)radioStep(1);}
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();window.focus();AU.init();const p=cvPos(e);
   if(e.pointerType!=='mouse'){TOUCH.on=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}TOUCH.ptrs.set(e.pointerId,p);touchZones();}
   tap(p);});
-cv.addEventListener('pointermove',e=>{if(TOUCH.ptrs.has(e.pointerId)){TOUCH.ptrs.set(e.pointerId,cvPos(e));touchZones();}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const p=cvPos(e),i=state==='pause'?menuAt(p):-1;if(i>=0)menuSel=i;cv.style.cursor=i>=0||onMBtn(p)&&(state==='play'||state==='countdown'||state==='pause')?'pointer':'';}if(TOUCH.ptrs.has(e.pointerId)){TOUCH.ptrs.set(e.pointerId,cvPos(e));touchZones();}});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>{TOUCH.ptrs.delete(e.pointerId);touchZones();});
 cv.addEventListener('pointerup',()=>{AU.init();if(state==='countdown'){goFull();armBack();}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -941,19 +958,26 @@ function drawTouch(){if(!TOUCH.on||(state!=='play'&&state!=='countdown'))return;
     ctx.globalAlpha=on?1:0.7;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;T(label,x,y-6,label.length>2?10:14,'#fff','center');};
   if(!tiltActive()){btn(W*0.08,H-108,TOUCH.left,'◄','#4af06a');btn(W*0.25,H-108,TOUCH.right,'►','#4af06a');}
   btn(W*0.75,H-108,TOUCH.brake,'BRAKE','#ff4040');btn(W*0.92,H-108,TOUCH.boost,'BOOST','#3ac8ff');}
-addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='play')state='pause';});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='play')pauseGame();});
 function onPress(code){
   if(code==='KeyM'){AU.toggle();return;}
   if(state==='title'){
     if(code==='ArrowLeft'||code==='KeyA'){AU.setStation((AU.st+STATIONS.length-1)%STATIONS.length);}
     else if(code==='ArrowRight'||code==='KeyD'){AU.setStation((AU.st+1)%STATIONS.length);}
     else if(code==='Enter'||code==='Space')startGame();
+  }else if(state==='countdown'){
+    if(code==='KeyP'||code==='Escape')pauseGame();
   }else if(state==='play'){
-    if(code==='KeyP'||code==='Escape')state='pause';
+    if(code==='KeyP'||code==='Escape')pauseGame();
     else if(code==='KeyR'){AU.setStation((AU.st+1)%STATIONS.length);}
     else if(code==='KeyN')AU.skip();
   }else if(state==='pause'){
-    if(code==='KeyP'||code==='Escape'||code==='Enter')state='play';
+    if(code==='KeyP'||code==='Escape')resumeGame();
+    else if(code==='Enter'||code==='Space')MENU[menuSel][1]();
+    else if(code==='ArrowUp'||code==='KeyW')menuSel=(menuSel+2)%3;
+    else if(code==='ArrowDown'||code==='KeyS')menuSel=(menuSel+1)%3;
+    else if(code==='ArrowLeft'||code==='KeyA')radioStep(-1);
+    else if(code==='ArrowRight'||code==='KeyD')radioStep(1);
     else if(code==='KeyQ')initTitle();
   }else if(state==='gameover'||state==='finish'){
     if(G.endT>1.5&&!G.needName){if(code==='Enter'||code==='Space')startGame();else if(code==='Escape')initTitle();}
@@ -964,8 +988,9 @@ function pollPad(){const gp=navigator.getGamepads?navigator.getGamepads():[];let
   const b=i=>p.buttons[i]&&p.buttons[i].pressed;
   pad.x=Math.abs(p.axes[0])>0.2?p.axes[0]:(b(14)?-1:b(15)?1:0);
   pad.acc=b(0)||b(7);pad.brk=b(1)||b(6);pad.boost=b(2)||b(5);
-  const st=b(9);if(st&&!pad.prevStart){AU.init();onPress(state==='play'?'KeyP':'Enter');}pad.prevStart=st;
+  const st=b(9);if(st&&!pad.prevStart){AU.init();onPress(state==='play'||state==='pause'?'KeyP':'Enter');}pad.prevStart=st;
   const L=pad.x<-0.5,Rr=pad.x>0.5;if(state==='title'){if(L&&!pad.prevL)onPress('ArrowLeft');if(Rr&&!pad.prevR)onPress('ArrowRight');if(b(0)&&!pad.prevA)onPress('Enter');}
+  const U=b(12)||p.axes[1]<-0.5,Dn=b(13)||p.axes[1]>0.5;if(state==='pause'){if(U&&!pad.prevU)onPress('ArrowUp');if(Dn&&!pad.prevD)onPress('ArrowDown');if(b(0)&&!pad.prevA)onPress('Enter');}pad.prevU=U;pad.prevD=Dn;
   pad.prevL=L;pad.prevR=Rr;pad.prevA=b(0);}
 const inp={
   steer(){if(pad.x)return clamp(pad.x,-1,1);const k=(K.ArrowRight||K.KeyD||TOUCH.right?1:0)-(K.ArrowLeft||K.KeyA||TOUCH.left?1:0);if(k)return k;return tiltActive()?TILT.val:0;},
@@ -1451,7 +1476,7 @@ function hud(pseg){
   const prog=clamp(((position+PLAYERZ)/SEG-stageStart)/Math.max(1,endIdx-stageStart),0,1);
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(W/2-80,38,160,5);ctx.fillStyle='#4af06a';ctx.fillRect(W/2-80,38,160*prog,5);
   ctx.fillStyle='#fff';ctx.fillRect(W/2-80+160*prog-1,36,3,9);
-  T('SCORE',W-14,8,10,'#ffd24a','right');T(String(Math.floor(score)),W-14,20,18,'#fff','right');T('BEST '+Math.max(hiScore,Math.floor(score)),W-14,42,9,'#aaa','right');
+  T('SCORE',W-58,8,10,'#ffd24a','right');T(String(Math.floor(score)),W-58,20,18,'#fff','right');T('BEST '+Math.max(hiScore,Math.floor(score)),W-58,42,9,'#aaa','right');
   // tachimetro
   const kmh=Math.round(speed/MAXSPEED*230);T(String(kmh).padStart(3,' '),12,H-46,30,G.boost?'#6ff':'#fff');T('KM/H',70,H-30,10,'#ffd24a');
   for(let i=0;i<14;i++){const on=i<(speed/MAXSPEED)*12;ctx.fillStyle=on?(i>11?'#6ff':i>8?'#ff5050':'#5f5'):'rgba(0,0,0,.45)';ctx.fillRect(14+i*8,H-12,6,6);}
@@ -1485,7 +1510,7 @@ function titleScreen(){
   if(IS_TOUCH){
     if(((G.t*2)|0)%2)T('TAP THE SCREEN TO START',W/2,192,14,'#4af06a','center');
     T(tiltActive()?'tilt the phone to steer · BRAKE & BOOST (right)':'◄ ► steer (left) · BRAKE & BOOST (right)',W/2,216,10,'#ccc','center');
-    T('auto-accelerates · tap top center = pause',W/2,230,10,'#ccc','center');
+    T('auto-accelerates · menu: top right button',W/2,230,10,'#ccc','center');
   }else{
     if(((G.t*2)|0)%2)T('PRESS ENTER TO START',W/2,192,14,'#4af06a','center');
     T('ARROWS/WASD drive · SPACE boost · P pause',W/2,216,10,'#ccc','center');
@@ -1523,7 +1548,8 @@ function render(){
   hud(pseg);drawTouch();
   if(state==='countdown'){const c=Math.ceil(G.cd);T(String(c),W/2,90,56,'#ffe040','center');T('READY?',W/2,160,14,'#fff','center');}
   centerMsg();
-  if(state==='pause'){panel(110,90);T('PAUSE',W/2,124,24,'#ffe040','center');T(TOUCH.on?'TAP to resume':'P resume · Q menu',W/2,160,11,'#ccc','center');if(TOUCH.on)T('[ BACK TO MENU ]',W/2,182,11,'#ffd24a','center');}
+  if(state==='play'||state==='countdown'||state==='pause')drawMenuBtn();
+  if(state==='pause')drawMenu();
   if(state==='gameover'||state==='finish')endScreen();
   portraitHint();
 }
@@ -1788,7 +1814,7 @@ const AU={ac:null,on:true,st:0,song:null,sec:0,nextT:0,busy:false,gen:0,live:[],
 };
 
 // ---------- loop principale ----------
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause';
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame();
   // app in secondo piano: musica ferma (su Android altrimenti continua)
   if(AU.ac){if(document.hidden)AU.ac.suspend();else AU.ac.resume();}});
 initTitle();
