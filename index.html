@@ -836,6 +836,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
   if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
 function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,16),d:String(d||'').slice(0,16),sh:1};}
+const HOF_N=10; // posizioni in classifica
 const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
   load(){try{this.local=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.local=[];}this.merge();
     // vecchi record inseriti a mano in records.json
@@ -855,14 +856,14 @@ const HOF={key:'juniperRush3Hof',local:[],shared:[],sheet:[],list:[],
   sendPending(){for(const e of this.local){if(e.sent)continue;if(this.isShared(e)){e.sent=1;this.store();continue;}this.send(e);sendDevice(e);}},
   isShared(e){return[...this.shared,...this.sheet].some(x=>x.n===e.n&&x.s===e.s);},
   merge(){const seen=new Map(),all=[];for(const e of[...this.sheet,...this.shared,...this.local]){const k=e.n+'|'+e.s;if(seen.has(k)){if(e.sh)seen.get(k).sh=1;continue;}seen.set(k,e);all.push(e);}
-    all.sort((a,b)=>b.s-a.s);this.list=all.slice(0,5);},
+    all.sort((a,b)=>b.s-a.s);this.list=all.slice(0,HOF_N);},
   store(){try{localStorage.setItem(this.key,JSON.stringify(this.local.slice(0,20)));}catch(e){}},
-  qualifies(sc){return sc>0&&(this.list.length<5||sc>this.list[this.list.length-1].s);},
+  qualifies(sc){return sc>0&&(this.list.length<HOF_N||sc>this.list[this.list.length-1].s);},
   add(n,sc,st){const e={n,s:sc,st,d:hofStamp(new Date())};this.local.push(e);this.local.sort((a,b)=>b.s-a.s);this.local=this.local.slice(0,20);this.store();this.merge();G.lastEntry=e;
     this.send(e).then(()=>setTimeout(()=>this.refresh(),4000));sendDevice(e);return this.list.indexOf(e);}};
 HOF.load();setInterval(()=>{if(!document.hidden)HOF.refresh();},60000);
 const nickEl=document.getElementById('nick'),nickIn=document.getElementById('nickin');
-function showNick(){G.nickShown=true;document.getElementById('nickinfo').textContent=Math.floor(score)+' points · you made the top 5!';
+function showNick(){G.nickShown=true;document.getElementById('nickinfo').textContent=Math.floor(score)+' points · you made the top '+HOF_N+'!';
   let last='';try{last=localStorage.getItem('juniperRush3Nick')||'';}catch(_){}nickIn.value=last;nickEl.style.display='flex';setTimeout(()=>{nickIn.focus();nickIn.select();},50);}
 nickEl.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
   const n=(nickIn.value||'DRIVER').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'DRIVER';
@@ -1477,7 +1478,7 @@ function titleScreen(){
   {const p1='R U S H   T O   ',p2='M A R S',p3='   3';ctx.font='bold 20px Menlo,"DejaVu Sans Mono","Courier New",monospace';const x0=W/2-ctx.measureText(p1+p2+p3).width/2,x1=x0+ctx.measureText(p1).width,x2=x1+ctx.measureText(p2).width;
    T(p1,x0,92,20,'#fff');T(p2,x1,92,20,'#ff6a2a');T(p3,x2,92,20,'#fff');}
   T('16 stages · destination Mars',W/2,118,11,'#ffd0d8','center');
-  if(G.t%14>8){panel(142,136);T('◄  '+STATIONS[AU.st].name+'  ►',W/2,150,11,'#fff','center');drawHof(169,-1,11);return;}
+  if(G.t%14>8){panel(142,186);T('◄  '+STATIONS[AU.st].name+'  ►',W/2,150,11,'#fff','center');drawHof(166,-1,12);return;}
   panel(146,112);
   T('RADIO',W/2,154,10,'#ffd24a','center');
   T('◄  '+STATIONS[AU.st].name+'  ►',W/2,168,14,'#fff','center');
@@ -1494,9 +1495,9 @@ function titleScreen(){
 }
 function drawHof(y,hl,sz){T('★ HALL OF FAME ★',W/2,y,sz,'#ffd24a','center');
   if(!HOF.list.length){T('still empty: set the first record!',W/2,y+sz+8,sz-3,'#aaa','center');return;}
-  HOF.list.forEach((e,i)=>{const yy=y+(sz+6)*(i+1)+2,col=i===hl&&((G.t*6)|0)%2?'#fff':(i===0?'#ffe060':'#9ff');
-    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  STAGE '+String(e.st).padEnd(2,' ')+(e.sh?' ':'*')+' '+(hofShort(e.d)||'           '),W/2,yy,sz-2,col,'center');});
-  if(sz>12&&HOF.list.some(e=>!e.sh))T('* = on its way to the global board',W/2,y+(sz+6)*6+4,9,'#aaa','center');}
+  HOF.list.forEach((e,i)=>{const yy=y+sz+5+(sz+2)*i,col=i===hl&&((G.t*6)|0)%2?'#fff':(i===0?'#ffe060':'#9ff');
+    T(String(i+1).padStart(2,' ')+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  STAGE '+String(e.st).padEnd(2,' ')+(e.sh?' ':'*')+' '+(hofShort(e.d)||'           '),W/2,yy,sz-2,col,'center');});
+  if(sz>12&&HOF.list.some(e=>!e.sh))T('* = on its way to the global board',W/2,y+sz+7+(sz+2)*HOF_N,9,'#aaa','center');}
 function endScreen(){
   const fin=state==='finish';
   panel(30,300);
@@ -1505,8 +1506,8 @@ function endScreen(){
   else T('Stage reached: '+(stageDepth+1)+'/'+STAGE_MAP.length,W/2,70,11,'#fff','center');
   T('SCORE  '+Math.floor(score),W/2,88,20,'#ffe060','center');
   if(G.newHi)T('NEW RECORD!',W/2,112,11,((G.t*6)|0)%2?'#ff0':'#f80','center');
-  drawHof(132,G.hofRank,13);
-  if(G.endT>1.5&&!G.needName)T(TOUCH.on?'TAP to try again':'ENTER retry · ESC menu',W/2,304,11,'#ccc','center');
+  drawHof(126,G.hofRank,13);
+  if(G.endT>1.5&&!G.needName)T(TOUCH.on?'TAP to try again':'ENTER retry · ESC menu',W/2,313,11,'#ccc','center');
 }
 function render(){
   ctx.save();
